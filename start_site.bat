@@ -2,7 +2,7 @@
 chcp 65001 >nul
 title ATELIER 09 - Port 3002
 cd /d "%~dp0"
-set "PYTHONPATH=%~dp0;%~dp0shared\utilities;%PYTHONPATH%"
+set "PYTHONPATH=%~dp0;%~dp0shared;%~dp0shared\utilities;%PYTHONPATH%"
 set "PROTO=http"
 set "HOST=127.0.0.1"
 set "PORT=3002"

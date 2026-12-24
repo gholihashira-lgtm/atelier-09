@@ -177,59 +177,65 @@ def list_products(
     max_price: Optional[float] = None,
     q: Optional[str] = None,
     sort: str = Query(default="featured"),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=24, ge=1, le=200),
 ):
     conn = get_connection()
     try:
-        sql = """
-            SELECT DISTINCT p.*, c.name AS category_name, c.slug AS category_slug
+        need_pv = bool((size and size != "all") or (color and color != "all") or in_stock)
+        join_pv = "LEFT JOIN product_variants pv ON pv.product_id = p.id" if need_pv else ""
+        where_sql = f"""
             FROM products p
             JOIN categories c ON c.id = p.category_id
-            LEFT JOIN product_variants pv ON pv.product_id = p.id
+            {join_pv}
             WHERE p.is_active = 1
         """
         params = []
         if category and category != "all":
-            sql += " AND (c.slug = ? OR LOWER(p.gender) = ?)"
+            where_sql += " AND (c.slug = ? OR LOWER(p.gender) = ?)"
             params.extend([category.lower(), category.lower()])
         if collection and collection != "all":
-            sql += " AND p.collection = ?"
+            where_sql += " AND p.collection = ?"
             params.append(collection)
         if size and size != "all":
-            sql += " AND pv.size = ? AND pv.stock > 0"
+            where_sql += " AND pv.size = ? AND pv.stock > 0"
             params.append(size)
         if color and color != "all":
-            sql += " AND LOWER(pv.color) = ?"
+            where_sql += " AND LOWER(pv.color) = ?"
             params.append(color.lower())
         if material and material != "all":
-            sql += " AND LOWER(p.material) LIKE ?"
+            where_sql += " AND LOWER(p.material) LIKE ?"
             params.append(f"%{material.lower()}%")
         if in_stock:
-            sql += " AND pv.stock > 0"
+            where_sql += " AND pv.stock > 0"
         if min_price is not None:
-            sql += " AND COALESCE(p.sale_price, p.price) >= ?"
+            where_sql += " AND COALESCE(p.sale_price, p.price) >= ?"
             params.append(min_price)
         if max_price is not None:
-            sql += " AND COALESCE(p.sale_price, p.price) <= ?"
+            where_sql += " AND COALESCE(p.sale_price, p.price) <= ?"
             params.append(max_price)
         if q:
             like = f"%{q.strip()}%"
-            sql += " AND (p.name LIKE ? OR p.description LIKE ? OR p.material LIKE ? OR p.collection LIKE ?)"
-            params.extend([like, like, like, like])
+            where_sql += " AND (p.name LIKE ? OR p.name_fa LIKE ? OR p.description LIKE ? OR p.description_fa LIKE ? OR p.material LIKE ? OR p.collection LIKE ? OR p.sku LIKE ?)"
+            params.extend([like, like, like, like, like, like, like])
 
+        total = conn.execute("SELECT COUNT(DISTINCT p.id) " + where_sql, params).fetchone()[0]
         order_map = {
-            "featured": "p.is_bestseller DESC, p.id ASC",
+            "featured": "p.id <= 12 DESC, p.is_bestseller DESC, p.id ASC",
             "price_asc": "COALESCE(p.sale_price, p.price) ASC",
             "price_desc": "COALESCE(p.sale_price, p.price) DESC",
             "newest": "p.id DESC",
         }
-        sql += f" ORDER BY {order_map.get(sort, 'p.id ASC')}"
-        prods = [dict(r) for r in conn.execute(sql, params).fetchall()]
+        offset = (page - 1) * limit
+        sql = f"SELECT DISTINCT p.*, c.name AS category_name, c.slug AS category_slug {where_sql} ORDER BY {order_map.get(sort, 'p.id ASC')} LIMIT ? OFFSET ?"
+        prods = [dict(r) for r in conn.execute(sql, params + [limit, offset]).fetchall()]
         for p in prods:
             variants = conn.execute("SELECT * FROM product_variants WHERE product_id = ? ORDER BY id", (p["id"],)).fetchall()
             p["variants"] = [dict(v) for v in variants]
             p["gallery"] = json.loads(p["gallery_json"])
             p["total_stock"] = sum(v["stock"] for v in p["variants"])
-        return {"products": prods}
+        total_pages = max(1, (total + limit - 1) // limit)
+        return {"products": prods, "total": total, "page": page, "limit": limit, "total_pages": total_pages}
     finally:
         conn.close()
 
@@ -476,9 +482,11 @@ def sitemap():
 def serve_i18n_css():
     return FileResponse(str(BASE_DIR / "frontend" / "i18n_boost.css"), media_type="text/css")
 
+
 @app.get("/i18n_boost.js")
 def serve_i18n_js():
     return FileResponse(str(BASE_DIR / "frontend" / "i18n_boost.js"), media_type="application/javascript")
+
 
 @app.get("/health")
 def health():
@@ -488,3 +496,22 @@ def health():
 @app.get("/", response_class=HTMLResponse)
 def serve_home():
     return FileResponse(str(BASE_DIR / "frontend" / "index.html"))
+
+def _s7_fashion_price_lookup(conn, product_id, variant_id):
+    row = conn.execute("SELECT name, COALESCE(sale_price, price) AS eff_price FROM products WHERE id=? AND is_active=1", (product_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail=f"Product {product_id} not found.")
+    if variant_id:
+        v = conn.execute("SELECT stock FROM product_variants WHERE id=? AND product_id=?", (variant_id, product_id)).fetchone()
+        stock = int(v["stock"]) if v else 0
+    else:
+        v = conn.execute("SELECT COALESCE(SUM(stock), 0) AS s FROM product_variants WHERE product_id=?", (product_id,)).fetchone()
+        stock = int(v["s"]) if v else 0
+    return row["name"], float(row["eff_price"]), stock
+
+import sys as _s7_sys
+for _s7_shared_cand in (Path(__file__).resolve().parents[1] / "shared", Path(__file__).resolve().parents[2] / "shared"):
+    if _s7_shared_cand.exists() and str(_s7_shared_cand) not in _s7_sys.path:
+        _s7_sys.path.insert(0, str(_s7_shared_cand))
+from utilities.global_commerce_routes import create_global_commerce_router as _create_gc_router
+app.include_router(_create_gc_router("fashion", get_connection, require_admin, _s7_fashion_price_lookup))
