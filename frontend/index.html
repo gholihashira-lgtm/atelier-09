@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATELIER 09 — Contemporary Parisian High-Fashion & Minimalist Luxury</title>
+  <meta name="description" content="ATELIER 09 — Architectural ready-to-wear, Italian double-faced wool tailoring, calfskin bags, and seasonal editorial capsules." />
+  <meta property="og:title" content="ATELIER 09 — Parisian High-Fashion Store" />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="http://localhost:3002/" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"ClothingStore","name":"ATELIER 09","url":"http://localhost:3002/","priceRange":"$$$"}
+  </script>
+</head>
+<body>
+  <div class="a9-announce">COMPLIMENTARY EXPRESS SHIPPING ON ORDERS OVER $400 · USE CODE <strong>ATELIER10</strong> FOR 10% OFF</div>
+
+  <header class="a9-header">
+    <div class="a9-container a9-nav-wrap">
+      <button class="a9-mobile-btn" id="btnMobNav" aria-label="Menu">☰</button>
+      <nav class="a9-nav" id="a9Nav">
+        <a href="#catalog" data-cat-jump="women">Women</a>
+        <a href="#catalog" data-cat-jump="men">Men</a>
+        <a href="#catalog" data-cat-jump="seasonal-collection">Seasonal</a>
+        <a href="#catalog" data-cat-jump="bags">Bags</a>
+        <a href="#editorial">Editorial</a>
+      </nav>
+      <a href="#top" class="a9-wordmark">ATELIER 09</a>
+      <div class="a9-actions">
+        <button class="a9-text-btn" id="btnCompareOpen">Compare (<span id="compareCount">0</span>)</button>
+        <button class="a9-text-btn" id="btnWishOpen">Wishlist (<span id="wishCount">0</span>)</button>
+        <button class="a9-text-btn hidden" id="btnMyOrders">Orders</button>
+        <button class="a9-text-btn" id="btnAuthOpen">Account</button>
+        <button class="a9-text-btn a9-admin-tag hidden" id="btnAdminOpen">Admin</button>
+        <button class="a9-bag-btn" id="btnBagOpen">Bag (<span id="bagCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Campaign Section (3 Visual Campaigns Switcher) -->
+    <section class="a9-hero" id="heroCampaign">
+      <img id="campaignImg" src="/images/fashion_01.webp" alt="ATELIER 09 Seasonal Campaign" class="a9-hero-img" />
+      <div class="a9-hero-overlay">
+        <div class="a9-container a9-hero-inner">
+          <p class="a9-kicker" id="campaignKicker">CHAPTER 01 · AUTUMN / WINTER 2026</p>
+          <h1 id="campaignTitle">ARCHITECTURAL<br/>TAILORING</h1>
+          <p class="a9-hero-copy" id="campaignCopy">Double-faced Italian virgin wool, sculptural shoulders, and quiet Parisian restraint.</p>
+          <div class="a9-hero-btns">
+            <a href="#catalog" class="a9-btn-white">Shop Collection</a>
+            <a href="#editorial" class="a9-btn-outline-w">Read Journal</a>
+          </div>
+          <div class="a9-campaign-tabs" role="tablist">
+            <button class="camp-tab active" data-camp="0">01 AW26 Tailoring</button>
+            <button class="camp-tab" data-camp="1">02 Raw Sand Monolith</button>
+            <button class="camp-tab" data-camp="2">03 Nocturne Evening</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12-Category Horizontal Strip -->
+    <section class="a9-cat-strip">
+      <div class="a9-container a9-cat-pills" id="categoryPills"></div>
+    </section>
+
+    <!-- Full Catalog & Multi-Facet Filter Bar -->
+    <section class="a9-section" id="catalog">
+      <div class="a9-container">
+        <div class="a9-catalog-head">
+          <div>
+            <p class="a9-kicker-dark">COMPLETE CATALOG</p>
+            <h2>Ready-to-Wear & Objects</h2>
+          </div>
+          <div class="a9-filter-controls">
+            <input type="search" id="fSearch" placeholder="Search coat, silk, denim..." aria-label="Search catalog" />
+            <select id="fSize" aria-label="Filter by Size">
+              <option value="all">All Sizes</option>
+              <option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option>
+            </select>
+            <select id="fColor" aria-label="Filter by Color">
+              <option value="all">All Colors</option>
+              <option value="Obsidian">Obsidian</option><option value="Chalk">Chalk</option><option value="Raw Sand">Raw Sand</option>
+            </select>
+            <select id="fMaterial" aria-label="Filter by Material">
+              <option value="all">All Materials</option>
+              <option value="Wool">Wool</option><option value="Silk">Silk</option><option value="Cashmere">Cashmere</option><option value="Cotton">Cotton</option><option value="Leather">Leather / Calfskin</option>
+            </select>
+            <select id="fSort" aria-label="Sort products">
+              <option value="featured">Best Sellers</option>
+              <option value="price_asc">Price: Low → High</option>
+              <option value="price_desc">Price: High → Low</option>
+              <option value="newest">New Arrivals</option>
+            </select>
+            <label class="a9-check"><input type="checkbox" id="fInStock" /> In Stock Only</label>
+          </div>
+        </div>
+
+        <div class="a9-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <!-- Recently Viewed Strip -->
+    <section class="a9-section a9-bg-chalk hidden" id="recentSection">
+      <div class="a9-container">
+        <p class="a9-kicker-dark">YOUR SESSION</p>
+        <h3>Recently Viewed</h3>
+        <div class="a9-recent-row" id="recentRow"></div>
+      </div>
+    </section>
+
+    <!-- Fashion Editorial Magazine Section -->
+    <section class="a9-section a9-editorial" id="editorial">
+      <div class="a9-container">
+        <p class="a9-kicker-dark">THE ATELIER JOURNAL</p>
+        <h2>Editorial Stories & Styling Guides</h2>
+        <div class="a9-editorial-grid">
+          <article class="a9-ed-card">
+            <img src="/images/fashion_06.webp" alt="Proportion and Silence in AW26" loading="lazy" />
+            <span class="a9-kicker-dark">SEASONAL LOOKS</span>
+            <h3>Proportion & Silence: Inside the Raw Sand Monolith</h3>
+            <p>How unlined double-faced wool and elongated lapels define modern architectural outerwear.</p>
+          </article>
+          <article class="a9-ed-card">
+            <img src="/images/fashion_04.webp" alt="22-Momme Mulberry Silk" loading="lazy" />
+            <span class="a9-kicker-dark">MATERIAL STUDY</span>
+            <h3>Bias-Cut Fluidity: 22-Momme Silk in Motion</h3>
+            <p>Tracing our mulberry silk from Como weaving looms to evening silhouettes engineered without zippers.</p>
+          </article>
+          <article class="a9-ed-card">
+            <img src="/images/fashion_03.webp" alt="Core Uniform Leather Goods" loading="lazy" />
+            <span class="a9-kicker-dark">STYLING GUIDE</span>
+            <h3>Building a Seven-Piece Parisian Core Uniform</h3>
+            <p>Why monochromatic tonal layering in Chalk, Obsidian, and Raw Sand outlasts seasonal trends.</p>
+          </article>
+        </div>
+      </div>
+    
+      <div class="a9-lookbook-strip" aria-label="Atelier Lookbook Archive">
+        <figure><img src="/images/fashion_13.webp" alt="Autumn Tailoring Silhouette" loading="lazy"><figcaption>01 · Tailoring</figcaption></figure>
+        <figure><img src="/images/fashion_14.webp" alt="Minimalist Coat Study" loading="lazy"><figcaption>02 · Outerwear</figcaption></figure>
+        <figure><img src="/images/fashion_15.webp" alt="Monochrome Knitwear" loading="lazy"><figcaption>03 · Knitwear</figcaption></figure>
+        <figure><img src="/images/fashion_16.webp" alt="Evening Silk Drape" loading="lazy"><figcaption>04 · Evening</figcaption></figure>
+        <figure><img src="/images/fashion_17.webp" alt="Leather Accessories" loading="lazy"><figcaption>05 · Leather Goods</figcaption></figure>
+        <figure><img src="/images/fashion_18.webp" alt="Parisian Studio Campaign" loading="lazy"><figcaption>06 · Campaign</figcaption></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="a9-footer">
+    <div class="a9-container a9-footer-grid">
+      <div>
+        <div class="a9-wordmark">ATELIER 09</div>
+        <p style="margin-top:0.75rem;color:#666;font-size:0.85rem;">Parisian contemporary fashion house. Complimentary 30-day returns and global express courier.</p>
+      </div>
+      <div>
+        <h4>Client Services</h4>
+        <a href="#catalog">Size & Fit Guide</a>
+        <a href="#catalog">Shipping & Returns</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+      <div>
+        <h4>Dev Access</h4>
+        <p style="font-size:0.8rem;color:#666;">Admin: admin@atelier09.com<br/>Pass: AtelierAdmin!2026<br/>Coupons: ATELIER10 · VIP20</p>
+      </div>
+    </div>
+    <div class="a9-container a9-footer-bot">© 2026 ATELIER 09. Independent Editorial E-Commerce.</div>
+  </footer>
+
+  <!-- PDP / Quick View Modal -->
+  <div class="a9-modal hidden" id="pdpModal" role="dialog" aria-modal="true">
+    <div class="a9-modal-box a9-modal-lg">
+      <button class="a9-close" data-close="pdpModal">×</button>
+      <div id="pdpBody"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Shopping Bag & Checkout -->
+  <aside class="a9-drawer hidden" id="bagDrawer">
+    <div class="a9-drawer-hd">
+      <h3>Shopping Bag</h3>
+      <button class="a9-close" data-close="bagDrawer">×</button>
+    </div>
+    <div class="a9-ship-bar" id="shipProgress"></div>
+    <div class="a9-drawer-body" id="bagItems"></div>
+    <div class="a9-drawer-ft">
+      <input type="text" id="a9Coupon" placeholder="Discount code (ATELIER10 / VIP20)" />
+      <div id="bagTotals" style="font-size:0.85rem;"></div>
+      <form id="a9CheckoutForm" class="a9-stack">
+        <input type="text" name="customer_name" placeholder="Full Name *" required />
+        <input type="email" name="customer_email" placeholder="Email *" required />
+        <input type="text" name="shipping_address" placeholder="Shipping Address *" required />
+        <select name="shipping_method">
+          <option value="STANDARD">Standard Courier ($12 / Free $400+)</option>
+          <option value="EXPRESS">Express DHL ($25 / Free $400+)</option>
+          <option value="BOUTIQUE_PICKUP">Paris Boutique Pickup (Free)</option>
+        </select>
+        <button type="submit" class="a9-btn-black a9-full">Complete Order</button>
+      </form>
+      <div id="a9CheckoutMsg" class="a9-msg"></div>
+    </div>
+  </aside>
+
+  <!-- Compare Modal -->
+  <div class="a9-modal hidden" id="compareModal" role="dialog" aria-modal="true">
+    <div class="a9-modal-box a9-modal-lg">
+      <button class="a9-close" data-close="compareModal">×</button>
+      <h3>Product Comparison</h3>
+      <div id="compareBody" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div class="a9-modal hidden" id="wishModal" role="dialog" aria-modal="true">
+    <div class="a9-modal-box">
+      <button class="a9-close" data-close="wishModal">×</button>
+      <h3>Saved Wishlist</h3>
+      <div id="wishBody" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="a9-modal hidden" id="authModal" role="dialog" aria-modal="true">
+    <div class="a9-modal-box a9-modal-sm">
+      <button class="a9-close" data-close="authModal">×</button>
+      <div class="a9-tabs">
+        <button class="a9-tab active" data-auth="login">Sign In</button>
+        <button class="a9-tab" data-auth="register">Register</button>
+      </div>
+      <form id="a9LoginForm" class="a9-stack">
+        <input type="email" name="email" value="admin@atelier09.com" required />
+        <input type="password" name="password" value="AtelierAdmin!2026" required />
+        <button type="submit" class="a9-btn-black a9-full">Sign In</button>
+      </form>
+      <form id="a9RegisterForm" class="a9-stack hidden">
+        <input type="text" name="full_name" placeholder="Full Name" required />
+        <input type="email" name="email" placeholder="Email" required />
+        <input type="password" name="password" placeholder="Password (8+ chars)" minlength="8" required />
+        <button type="submit" class="a9-btn-black a9-full">Create Account</button>
+      </form>
+      <div id="a9AuthMsg" class="a9-msg"></div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal -->
+  <div class="a9-modal hidden" id="adminModal" role="dialog" aria-modal="true">
+    <div class="a9-modal-box a9-modal-xl">
+      <button class="a9-close" data-close="adminModal">×</button>
+      <h2>ATELIER 09 — Inventory & Order Management</h2>
+      <div id="a9AdminBody" style="margin-top:1rem;">Loading...</div>
+    </div>
+  </div>
+
+  
+  <!-- Customer Order History Modal -->
+  <div class="a9-modal hidden" id="ordersModal" role="dialog" aria-modal="true" aria-label="Order History">
+    <div class="a9-modal-box a9-modal-md">
+      <button class="a9-close" data-close="ordersModal">×</button>
+      <h3>Order History</h3>
+      <div id="a9OrdersBody" style="margin-top:1rem;">Loading orders...</div>
+    </div>
+  </div>
+
+  <!-- Mobile Sticky Quick-Bag Bar -->
+  <div class="a9-mobile-bar" id="a9MobileBar" aria-label="Quick Bag Bar">
+    <div>
+      <strong id="a9MobCount">Bag (0)</strong>
+      <span id="a9MobSub">$0.00</span>
+    </div>
+    <button class="a9-btn-white" id="btnA9MobBag">Checkout</button>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

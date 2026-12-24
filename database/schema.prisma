@@ -1,0 +1,116 @@
+// PostgreSQL Production Schema (Prisma ORM Parity) — ATELIER 09
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  fullName     String
+  email        String     @unique
+  passwordHash String
+  role         String     @default("CUSTOMER")
+  orders       Order[]
+  wishlists    Wishlist[]
+  createdAt    DateTime   @default(now())
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  slug     String    @unique
+  products Product[]
+}
+
+model Product {
+  id               Int              @id @default(autoincrement())
+  categoryId       Int
+  category         Category         @relation(fields: [categoryId], references: [id])
+  name             String
+  slug             String           @unique
+  brand            String           @default("ATELIER 09")
+  collection       String
+  gender           String
+  material         String
+  careInstructions String
+  description      String
+  price            Decimal          @db.Decimal(10, 2)
+  salePrice        Decimal?         @db.Decimal(10, 2)
+  imageUrl         String
+  isBestseller     Boolean          @default(false)
+  variants         ProductVariant[]
+  wishlists        Wishlist[]
+  reviews          Review[]
+  createdAt        DateTime         @default(now())
+  @@index([categoryId])
+}
+
+model ProductVariant {
+  id         Int         @id @default(autoincrement())
+  productId  Int
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String      @unique
+  color      String
+  colorHex   String
+  size       String
+  stock      Int         @default(0)
+  orderItems OrderItem[]
+  @@unique([productId, color, size])
+}
+
+model Wishlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@unique([userId, productId])
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  orderNumber     String      @unique
+  userId          Int?
+  user            User?       @relation(fields: [userId], references: [id])
+  customerName    String
+  customerEmail   String
+  shippingAddress String
+  shippingMethod  String
+  subtotal        Decimal     @db.Decimal(10, 2)
+  discountAmount  Decimal     @default(0) @db.Decimal(10, 2)
+  shippingFee     Decimal     @default(0) @db.Decimal(10, 2)
+  totalAmount     Decimal     @db.Decimal(10, 2)
+  status          String      @default("CONFIRMED")
+  trackingCode    String?
+  items           OrderItem[]
+  createdAt       DateTime    @default(now())
+}
+
+model OrderItem {
+  id          Int            @id @default(autoincrement())
+  orderId     Int
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId   Int
+  variant     ProductVariant @relation(fields: [variantId], references: [id])
+  productName String
+  color       String
+  size        String
+  sku         String
+  quantity    Int
+  unitPrice   Decimal        @db.Decimal(10, 2)
+  lineTotal   Decimal        @db.Decimal(10, 2)
+}
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  productId  Int
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  authorName String
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now())
+}
